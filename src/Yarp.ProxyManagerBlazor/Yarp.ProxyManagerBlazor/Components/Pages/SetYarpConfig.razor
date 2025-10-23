@@ -1,0 +1,155 @@
+﻿@page "/setconfig"
+@using Yarp.ReverseProxy.Configuration
+@using System.Text.Json
+@inject SqliteConfigProvider sqliteConfigProvider
+
+<h3>SetYarpConfig</h3>
+This will edit the Yarp config after you hit save.
+
+<button @onclick="SaveConfig">Save</button>
+@if (Config == null)
+{
+    <p><em>Loading...(if takes longer than 1 second there is no config)</em></p>
+}
+else
+{
+    <div class="space-y-4">
+        <h3>Routes</h3>
+
+        @foreach (var route in editableConfig.Routes)
+        {
+            <div class="p-4 border rounded">
+                <label>Route ID:</label>
+                <input @bind="route.RouteId" class="form-control" />
+                <br />
+                <label>Cluster ID:</label>
+                <input @bind="route.ClusterId" class="form-control" />
+                <br />
+                <label>Hosts (comma separated):</label>
+                <input value="@string.Join(",", route.Match.Hosts ?? new List<string>())"
+                @onchange="e => route.Match.Hosts = e.Value?.ToString()?.Split(',').Select(h => h.Trim()).ToList()" />
+                <br />
+                <label>Path:</label>
+                <input @bind="route.Match.Path" class="form-control" />
+            </div>
+        }
+        <h3>Clusters</h3>
+        @foreach (var cluster in editableConfig.Clusters)
+        {
+            <div class="p-4 border rounded">
+                <label>Cluster ID:</label>
+                <input @bind="cluster.ClusterId" class="form-control" />
+                <br />
+                <h4>Destinations</h4>
+                @foreach (var dest in cluster.Destinations)
+                {
+                    <div class="pl-4 border-l">
+                        <label>@dest.Key Address:</label>
+                        <input @bind="cluster.Destinations[dest.Key].Address" class="form-control" />
+                    </div>
+                }
+            </div>
+        }
+
+       
+    </div>
+}
+@code {
+    private IProxyConfig Config;
+    private EditableYarpConfig editableConfig;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        Config = sqliteConfigProvider.GetConfig();
+        editableConfig = new EditableYarpConfig();
+        editableConfig.Routes = Config.Routes.Select(r => new EditableRouteConfig
+            {
+                RouteId = r.RouteId ?? "",
+                ClusterId = r.ClusterId ?? "",
+                Match = new EditableMatchConfig
+                {
+                    Hosts = r.Match?.Hosts?.ToList() ?? new(),
+                    Path = r.Match?.Path ?? ""
+                }
+            }).ToList();
+
+        editableConfig.Clusters = Config.Clusters.Select(c => new EditableClusterConfig
+            {
+                ClusterId = c.ClusterId ?? "",
+                Destinations = c.Destinations?.ToDictionary(
+                    d => d.Key,
+                    d => new EditableDestinationConfig
+                    {
+                        Address = d.Value.Address ?? ""
+                    }) ?? new Dictionary<string, EditableDestinationConfig>()
+            }).ToList();
+    }
+    
+    private async Task SaveConfig()
+    {
+        var clusters = editableConfig.Clusters.Select(c => new ClusterConfig()
+        {
+            ClusterId = c.ClusterId,
+
+            Destinations = EditableYarpDestinationToYarpDestinationConfig(c.Destinations),
+        });
+        var routes = editableConfig.Routes.Select(r => new RouteConfig
+        {
+            Order = -1,
+            ClusterId = r.ClusterId,
+            Match = new RouteMatch
+            {
+                Hosts = r.Match.Hosts,
+                Path = r.Match.Path,
+            }
+        });
+        sqliteConfigProvider.Update(routes.ToList(), clusters.ToList());
+    }
+
+    private Dictionary<string, DestinationConfig> EditableYarpDestinationToYarpDestinationConfig(Dictionary<string,EditableDestinationConfig> oldDict)
+    {
+        var dict = new Dictionary<string, DestinationConfig>();
+        foreach(var kv in oldDict)
+        {
+            dict.Add(kv.Key, new DestinationConfig()
+            {
+                Address = kv.Value.Address,
+            });
+        }
+        return dict;
+    }
+
+    #region DTO classes 
+    public class EditableYarpConfig
+    {
+        public List<EditableRouteConfig> Routes { get; set; } = new();
+        public List<EditableClusterConfig> Clusters { get; set; } = new();
+    }
+
+    public class EditableRouteConfig
+    {
+        public string RouteId { get; set; } = "";
+        public EditableMatchConfig Match { get; set; } = new();
+        public string ClusterId { get; set; } = "";
+    }
+
+    public class EditableMatchConfig
+    {
+        public List<string>? Hosts { get; set; } = new();
+        public string Path { get; set; } = "";
+    }
+
+    public class EditableClusterConfig
+    {
+        public string ClusterId { get; set; } = "";
+        public Dictionary<string, EditableDestinationConfig> Destinations { get; set; } = new();
+    }
+
+    public class EditableDestinationConfig
+    {
+        public string Address { get; set; } = "";
+    }
+
+    #endregion
+
+}

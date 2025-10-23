@@ -1,0 +1,27 @@
+﻿@page "/auth"
+
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize()]
+@rendermode InteractiveWebAssembly
+
+<PageTitle>Auth</PageTitle>
+
+<h1>You are authenticated</h1>
+
+<AuthorizeView>
+    Hello @context.User.Identity?.Name!
+    You have roles @ClaimsToString(context.User.Claims)
+</AuthorizeView>
+
+@code{
+    private string ClaimsToString(IEnumerable<System.Security.Claims.Claim> claims)
+    {
+        string aggregate = string.Empty;
+        foreach(var claim in claims)
+        {
+            aggregate += $"${claim.Type}: ${claim.Value} ";
+        }
+        return aggregate;
+    }
+}

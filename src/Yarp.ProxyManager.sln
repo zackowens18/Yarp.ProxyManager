@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.ProxyManager", "Yarp.ProxyManager\Yarp.ProxyManager.csproj", "{65A3FBE0-A18F-6229-2F3E-0FCF94EAF556}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.ProxyManagerBlazor", "Yarp.ProxyManagerBlazor\Yarp.ProxyManagerBlazor\Yarp.ProxyManagerBlazor.csproj", "{9A073EC8-E4B6-47A7-8723-941AD0161268}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.ProxyManagerBlazor.Client", "Yarp.ProxyManagerBlazor\Yarp.ProxyManagerBlazor.Client\Yarp.ProxyManagerBlazor.Client.csproj", "{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test.Yarp.ProxyManager", "tests\Test.Yarp.ProxyManager\Test.Yarp.ProxyManager.csproj", "{2C322783-4977-4851-BF55-2DCD5D934DFC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{65A3FBE0-A18F-6229-2F3E-0FCF94EAF556}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65A3FBE0-A18F-6229-2F3E-0FCF94EAF556}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65A3FBE0-A18F-6229-2F3E-0FCF94EAF556}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65A3FBE0-A18F-6229-2F3E-0FCF94EAF556}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9A073EC8-E4B6-47A7-8723-941AD0161268}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A073EC8-E4B6-47A7-8723-941AD0161268}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A073EC8-E4B6-47A7-8723-941AD0161268}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A073EC8-E4B6-47A7-8723-941AD0161268}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B4BE3B30-A1BD-426E-A62F-16906365F796}
+	EndGlobalSection
+EndGlobal
