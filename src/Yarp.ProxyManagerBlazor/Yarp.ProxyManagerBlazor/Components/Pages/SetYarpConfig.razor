@@ -6,53 +6,74 @@
 <h3>SetYarpConfig</h3>
 This will edit the Yarp config after you hit save.
 
-<button @onclick="SaveConfig">Save</button>
 @if (Config == null)
 {
     <p><em>Loading...(if takes longer than 1 second there is no config)</em></p>
 }
 else
 {
-    <div class="space-y-4">
-        <h3>Routes</h3>
+    <EditForm Model="editableConfig" OnValidSubmit="SaveConfig" FormName="YarpConfigForm">
+        <div class="space-y-6">
 
-        @foreach (var route in editableConfig.Routes)
-        {
-            <div class="p-4 border rounded">
-                <label>Route ID:</label>
-                <input @bind="route.RouteId" class="form-control" />
-                <br />
-                <label>Cluster ID:</label>
-                <input @bind="route.ClusterId" class="form-control" />
-                <br />
-                <label>Hosts (comma separated):</label>
-                <input value="@string.Join(",", route.Match.Hosts ?? new List<string>())"
-                @onchange="e => route.Match.Hosts = e.Value?.ToString()?.Split(',').Select(h => h.Trim()).ToList()" />
-                <br />
-                <label>Path:</label>
-                <input @bind="route.Match.Path" class="form-control" />
-            </div>
-        }
-        <h3>Clusters</h3>
-        @foreach (var cluster in editableConfig.Clusters)
-        {
-            <div class="p-4 border rounded">
-                <label>Cluster ID:</label>
-                <input @bind="cluster.ClusterId" class="form-control" />
-                <br />
-                <h4>Destinations</h4>
-                @foreach (var dest in cluster.Destinations)
-                {
-                    <div class="pl-4 border-l">
-                        <label>@dest.Key Address:</label>
-                        <input @bind="cluster.Destinations[dest.Key].Address" class="form-control" />
+            <h3>Routes</h3>
+            @foreach (var route in editableConfig.Routes)
+            {
+                <div class="p-4 border rounded mb-3">
+                    <div class="form-group">
+                        <label>Route ID:</label>
+                        <input class="form-control" @bind="route.RouteId" />
                     </div>
-                }
-            </div>
-        }
 
-       
-    </div>
+                    <div class="form-group">
+                        <label>Cluster ID:</label>
+                        <input class="form-control" @bind="route.ClusterId" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hosts (comma separated):</label>
+                        <input class="form-control"
+                               value="@string.Join(",", route.Match.Hosts ?? new List<string>())"
+                               @onchange="e => route.Match.Hosts = e.Value?.ToString()?.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Trim()).ToList()" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Path:</label>
+                        <input class="form-control" @bind="route.Match.Path" />
+                    </div>
+                </div>
+            }
+
+            <h3>Clusters</h3>
+            @foreach (var cluster in editableConfig.Clusters)
+            {
+                <div class="p-4 border rounded mb-3">
+                    <div class="form-group">
+                        <label>Cluster ID:</label>
+                        <input class="form-control" @bind="cluster.ClusterId" />
+                    </div>
+
+                    <div class="pl-4 border-l">
+                        <h4>Destinations</h4>
+                        @foreach (var dest in cluster.Destinations)
+                        {
+                            var destKey = dest.Key;
+                            var destValue = dest.Value;
+
+                            <div class="form-group mb-2">
+                                <label>@destKey Address:</label>
+                                <input type="text"
+                                       class="form-control"
+                                       value="@destValue.Address"
+                                       @oninput="@(e => OnDestinationAddressChanged(cluster, destKey, e.Value?.ToString() ?? string.Empty))" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary">Save Config</button>
+        </div>
+    </EditForm>
 }
 @code {
     private IProxyConfig Config;
@@ -95,8 +116,9 @@ else
         });
         var routes = editableConfig.Routes.Select(r => new RouteConfig
         {
+            ClusterId= r.ClusterId,
             Order = -1,
-            ClusterId = r.ClusterId,
+            RouteId = r.RouteId,
             Match = new RouteMatch
             {
                 Hosts = r.Match.Hosts,
@@ -104,6 +126,11 @@ else
             }
         });
         sqliteConfigProvider.Update(routes.ToList(), clusters.ToList());
+    }
+
+    private void OnDestinationAddressChanged(EditableClusterConfig cluster, string key, string newValue)
+    {
+        cluster.Destinations[key].Address = newValue;
     }
 
     private Dictionary<string, DestinationConfig> EditableYarpDestinationToYarpDestinationConfig(Dictionary<string,EditableDestinationConfig> oldDict)

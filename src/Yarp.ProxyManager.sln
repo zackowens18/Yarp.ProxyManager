@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.ProxyManagerBlazor.Cli
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test.Yarp.ProxyManager", "tests\Test.Yarp.ProxyManager\Test.Yarp.ProxyManager.csproj", "{2C322783-4977-4851-BF55-2DCD5D934DFC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YarpProxyManagerBlazor", "YarpProxyManagerBlazor\YarpProxyManagerBlazor.csproj", "{18D0E501-B79C-42D4-AF80-6EA72849D17D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +35,10 @@ Global
 		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{18D0E501-B79C-42D4-AF80-6EA72849D17D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{18D0E501-B79C-42D4-AF80-6EA72849D17D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{18D0E501-B79C-42D4-AF80-6EA72849D17D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{18D0E501-B79C-42D4-AF80-6EA72849D17D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
