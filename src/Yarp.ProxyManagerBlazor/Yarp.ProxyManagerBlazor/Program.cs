@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Yarp.ProxyManagerBlazor.Components;
 using Yarp.ProxyManagerBlazor.Components.Account;
 using Yarp.ProxyManagerBlazor.Data;
-
+using Yarp.ProxyManagerBlazor.Components;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -17,10 +17,13 @@ builder.Services
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveWebAssemblyComponents()
+    .AddInteractiveServerComponents(
+    options=>options.DetailedErrors=true)
     .AddAuthenticationStateSerialization();
 
 builder.Services.AddCascadingAuthenticationState();
+
+
 builder.Services.AddScoped<IdentityUserAccessor>();
 builder.Services.AddScoped<IdentityRedirectManager>();
 
@@ -81,8 +84,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
-    .AddInteractiveWebAssemblyRenderMode()
-    .AddAdditionalAssemblies(typeof(Yarp.ProxyManagerBlazor.Client._Imports).Assembly);
+    .AddInteractiveServerRenderMode();
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();

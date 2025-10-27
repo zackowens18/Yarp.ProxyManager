@@ -1,0 +1,69 @@
+﻿@page "/getconfig"
+@using Yarp.ReverseProxy.Configuration
+@using System.Text.Json
+@attribute [StreamRendering]
+@inject SqliteConfigProvider sqliteConfigProvider
+<PageTitle>GetConfig</PageTitle>
+
+<h1>GetConfig</h1>
+
+@if (proxyConfig == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <pre><code>@proxyDisplay</code></pre>
+}
+
+@code {
+    private IProxyConfig proxyConfig;
+    private string proxyDisplay;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ExampleSetConfigNoBackup();
+        proxyDisplay = JsonSerializer.Serialize(proxyConfig, options: new JsonSerializerOptions() 
+        {
+            WriteIndented = true
+        });
+        
+
+    }
+
+    private void ExampleSetConfigNoBackup()
+    {
+        // var Routes = new List<RouteConfig>() {
+        //     new RouteConfig()
+        //     {
+        //         ClusterId = "test",
+        //         RouteId = "testRoute",
+        //         Order = -1,
+        //         Match = new RouteMatch()
+        //         {
+        //             Hosts = new List<string> { "example.firmz.xyz" },
+        //             Path = "{**catch-all}"
+        //         }
+        //     },
+        // };
+        // var Clusters = new List<ClusterConfig> {
+        //     new ClusterConfig
+        //     {
+        //         ClusterId = "test",
+        //         Destinations = new Dictionary<string, DestinationConfig>() TO do finsih this get json
+        //         {
+
+        //                 ["testDestination" ] = new DestinationConfig()
+        //                 {
+        //                     Address = "https:example.com/",
+        //                 }
+        //         }
+        //     }
+        // };
+
+        // sqliteConfigProvider.Update(Routes, Clusters);
+        // proxyConfig = sqliteConfigProvider.GetConfig();
+    }
+
+    
+}

@@ -2,7 +2,7 @@
 @using Yarp.ReverseProxy.Configuration
 @using System.Text.Json
 @inject SqliteConfigProvider sqliteConfigProvider
-
+@rendermode InteractiveServer
 <h3>SetYarpConfig</h3>
 This will edit the Yarp config after you hit save.
 
@@ -96,6 +96,7 @@ else
         var routes = editableConfig.Routes.Select(r => new RouteConfig
         {
             Order = -1,
+            RouteId = r.RouteId,
             ClusterId = r.ClusterId,
             Match = new RouteMatch
             {
