@@ -3,12 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Yarp.ProxyManagerBlazor.Components;
 using Yarp.ProxyManagerBlazor.Components.Account;
 using Yarp.ProxyManagerBlazor.Data;
-using Yarp.ProxyManagerBlazor.Components;
+using Yarp.SqliteConfig;
+
 var builder = WebApplication.CreateBuilder(args);
 
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=example_sqlite.db";
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<IYarpDbContext,ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 
 builder.Services

@@ -7,9 +7,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.ProxyManager", "Yarp.P
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.ProxyManagerBlazor", "Yarp.ProxyManagerBlazor\Yarp.ProxyManagerBlazor\Yarp.ProxyManagerBlazor.csproj", "{9A073EC8-E4B6-47A7-8723-941AD0161268}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.ProxyManagerBlazor.Client", "Yarp.ProxyManagerBlazor\Yarp.ProxyManagerBlazor.Client\Yarp.ProxyManagerBlazor.Client.csproj", "{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test.Yarp.ProxyManager", "tests\Test.Yarp.ProxyManager\Test.Yarp.ProxyManager.csproj", "{2C322783-4977-4851-BF55-2DCD5D934DFC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Yarp.SqliteConfig", "Yarp.SqliteConfig\Yarp.SqliteConfig.csproj", "{B7BAD870-2DF8-40AD-8F46-7C75121ED7A9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -25,14 +25,14 @@ Global
 		{9A073EC8-E4B6-47A7-8723-941AD0161268}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9A073EC8-E4B6-47A7-8723-941AD0161268}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9A073EC8-E4B6-47A7-8723-941AD0161268}.Release|Any CPU.Build.0 = Release|Any CPU
-		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{C2ADF743-C7A2-45A2-B16D-F0EFAEAF9567}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2C322783-4977-4851-BF55-2DCD5D934DFC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7BAD870-2DF8-40AD-8F46-7C75121ED7A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7BAD870-2DF8-40AD-8F46-7C75121ED7A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7BAD870-2DF8-40AD-8F46-7C75121ED7A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7BAD870-2DF8-40AD-8F46-7C75121ED7A9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,20 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Primitives;
-using System.Text.Json;
+﻿using System.Text.Json;
 using Yarp.ProxyManagerBlazor.Data;
+using Yarp.SqliteConfig;
 using Yarp.ReverseProxy.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Primitives;
+using Microsoft.EntityFrameworkCore;
 
-namespace Yarp.ProxyManagerBlazor.Components;
-
-public static class SqliteConfigProviderExtensions
-{
-    public static IReverseProxyBuilder LoadFromSqlite(this IReverseProxyBuilder builder)
-    {
-        builder.Services.AddSingleton<SqliteConfigProvider>();
-        builder.Services.AddSingleton<IProxyConfigProvider>(s => s.GetRequiredService<SqliteConfigProvider>());
-        return builder;
-    }
-}
 public sealed class SqliteConfigProvider : IProxyConfigProvider
 {
     private readonly IServiceScopeFactory _scopeFactory;
@@ -29,7 +20,7 @@ public sealed class SqliteConfigProvider : IProxyConfigProvider
     public IReadOnlyList<RouteConfig> GetRoutes()
     {
         using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<IYarpDbContext>();
         var routeConfig = db.Routes
             .Select(r => r.JsonConfig)
             .ToList();
@@ -46,7 +37,7 @@ public sealed class SqliteConfigProvider : IProxyConfigProvider
     public IReadOnlyList<ClusterConfig> GetClusters()
     {
         using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<IYarpDbContext>();
         var clusterConfig = db.Clusters
             .Select(r => r.JsonConfig)
             .ToList();
@@ -73,7 +64,7 @@ public sealed class SqliteConfigProvider : IProxyConfigProvider
     }
     private void UpdateInternal(SqliteProxyConfig newConfig)
     {
-        var db = _scopeFactory.CreateAsyncScope().ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var db = _scopeFactory.CreateAsyncScope().ServiceProvider.GetRequiredService<IYarpDbContext>();
 
         db.Routes.ExecuteDelete();
 

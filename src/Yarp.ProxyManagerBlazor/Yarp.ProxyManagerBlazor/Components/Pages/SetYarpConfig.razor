@@ -3,124 +3,191 @@
 @using System.Text.Json
 @inject SqliteConfigProvider sqliteConfigProvider
 @rendermode InteractiveServer
-<h3>SetYarpConfig</h3>
-This will edit the Yarp config after you hit save.
 
-<button @onclick="SaveConfig">Save</button>
-@if (Config == null)
-{
-    <p><em>Loading...(if takes longer than 1 second there is no config)</em></p>
-}
-else
-{
-    <div class="space-y-4">
+<h3>Set YARP Config</h3>
+<p>This will edit the YARP config after you hit save.</p>
+
+<div class="space-y-4">
+    <button class="btn btn-primary" @onclick="SaveConfig">Save</button>
+
+    @if (Config == null)
+    {
+        <p><em>Loading...(if takes longer than 1 second there is no config)</em></p>
+    }
+    else
+    {
         <h3>Routes</h3>
 
         @foreach (var route in editableConfig.Routes)
         {
-            <div class="p-4 border rounded">
+            <div class="p-4 border rounded mb-2">
                 <label>Route ID:</label>
                 <input @bind="route.RouteId" class="form-control" />
                 <br />
-                <label>Cluster ID:</label>
-                <input @bind="route.ClusterId" class="form-control" />
+
+                <label>Cluster:</label>
+                <select @bind="route.ClusterId" class="form-select">
+                    <option value="">-- Select Cluster --</option>
+                    @foreach (var cluster in editableConfig.Clusters)
+                    {
+                        <option value="@cluster.ClusterId">@cluster.ClusterId</option>
+                    }
+                </select>
                 <br />
+
                 <label>Hosts (comma separated):</label>
-                <input value="@string.Join(",", route.Match.Hosts ?? new List<string>())"
-                @onchange="e => route.Match.Hosts = e.Value?.ToString()?.Split(',').Select(h => h.Trim()).ToList()" />
+                <input value="@string.Join(",", route.Match.Hosts ?? new())"
+                       @onchange="e => route.Match.Hosts = e.Value?.ToString()?.Split(',').Select(h => h.Trim()).ToList()"
+                       class="form-control" />
                 <br />
+
                 <label>Path:</label>
                 <input @bind="route.Match.Path" class="form-control" />
+                <br />
+
+                <button class="btn btn-danger btn-sm" @onclick="() => RemoveRoute(route)">Remove Route</button>
             </div>
         }
-        <h3>Clusters</h3>
+
+        <button class="btn btn-success mt-2" @onclick="AddRoute">Add Route</button>
+
+        <h3 class="mt-4">Clusters</h3>
+
         @foreach (var cluster in editableConfig.Clusters)
         {
-            <div class="p-4 border rounded">
+            <div class="p-4 border rounded mb-2">
                 <label>Cluster ID:</label>
                 <input @bind="cluster.ClusterId" class="form-control" />
                 <br />
+
                 <h4>Destinations</h4>
                 @foreach (var dest in cluster.Destinations)
                 {
-                    <div class="pl-4 border-l">
+                    <div class="pl-4 border-l mb-1">
                         <label>@dest.Key Address:</label>
                         <input @bind="cluster.Destinations[dest.Key].Address" class="form-control" />
                     </div>
                 }
+
+                <button class="btn btn-outline-primary btn-sm" @onclick="() => AddDestination(cluster)">Add Destination</button>
+                <button class="btn btn-danger btn-sm" @onclick="() => RemoveCluster(cluster)">Remove Cluster</button>
             </div>
         }
 
-       
-    </div>
-}
+        <button class="btn btn-success mt-2" @onclick="AddCluster">Add Cluster</button>
+    }
+</div>
+
 @code {
     private IProxyConfig Config;
     private EditableYarpConfig editableConfig;
-    
+
     protected override async Task OnInitializedAsync()
     {
         Config = sqliteConfigProvider.GetConfig();
-        editableConfig = new EditableYarpConfig();
-        editableConfig.Routes = Config.Routes.Select(r => new EditableRouteConfig
-            {
-                RouteId = r.RouteId ?? "",
-                ClusterId = r.ClusterId ?? "",
-                Match = new EditableMatchConfig
-                {
-                    Hosts = r.Match?.Hosts?.ToList() ?? new(),
-                    Path = r.Match?.Path ?? ""
-                }
-            }).ToList();
 
-        editableConfig.Clusters = Config.Clusters.Select(c => new EditableClusterConfig
+        editableConfig = new EditableYarpConfig
             {
-                ClusterId = c.ClusterId ?? "",
-                Destinations = c.Destinations?.ToDictionary(
-                    d => d.Key,
-                    d => new EditableDestinationConfig
+                Routes = Config.Routes.Select(r => new EditableRouteConfig
+                {
+                    RouteId = r.RouteId ?? "",
+                    ClusterId = r.ClusterId ?? "",
+                    Match = new EditableMatchConfig
                     {
-                        Address = d.Value.Address ?? ""
-                    }) ?? new Dictionary<string, EditableDestinationConfig>()
-            }).ToList();
+                        Hosts = r.Match?.Hosts?.ToList() ?? new(),
+                        Path = r.Match?.Path ?? ""
+                    }
+                }).ToList(),
+                Clusters = Config.Clusters.Select(c => new EditableClusterConfig
+                {
+                    ClusterId = c.ClusterId ?? "",
+                    Destinations = c.Destinations?.ToDictionary(
+                        d => d.Key,
+                        d => new EditableDestinationConfig
+                        {
+                            Address = d.Value.Address ?? ""
+                        }) ?? new Dictionary<string, EditableDestinationConfig>()
+                }).ToList()
+            };
     }
-    
+
     private async Task SaveConfig()
     {
-        var clusters = editableConfig.Clusters.Select(c => new ClusterConfig()
-        {
-            ClusterId = c.ClusterId,
-
-            Destinations = EditableYarpDestinationToYarpDestinationConfig(c.Destinations),
-        });
-        var routes = editableConfig.Routes.Select(r => new RouteConfig
-        {
-            Order = -1,
-            RouteId = r.RouteId,
-            ClusterId = r.ClusterId,
-            Match = new RouteMatch
+        var clusters = editableConfig.Clusters.Select(c => new ClusterConfig
             {
-                Hosts = r.Match.Hosts,
-                Path = r.Match.Path,
-            }
-        });
+                ClusterId = c.ClusterId,
+                Destinations = EditableYarpDestinationToYarpDestinationConfig(c.Destinations),
+            });
+
+        var routes = editableConfig.Routes.Select(r => new RouteConfig
+            {
+                Order = -1,
+                RouteId = r.RouteId,
+                ClusterId = r.ClusterId,
+                Match = new RouteMatch
+                {
+                    Hosts = r.Match.Hosts,
+                    Path = r.Match.Path,
+                }
+            });
+
         sqliteConfigProvider.Update(routes.ToList(), clusters.ToList());
     }
 
-    private Dictionary<string, DestinationConfig> EditableYarpDestinationToYarpDestinationConfig(Dictionary<string,EditableDestinationConfig> oldDict)
+    private Dictionary<string, DestinationConfig> EditableYarpDestinationToYarpDestinationConfig(Dictionary<string, EditableDestinationConfig> oldDict)
     {
         var dict = new Dictionary<string, DestinationConfig>();
-        foreach(var kv in oldDict)
+        foreach (var kv in oldDict)
         {
             dict.Add(kv.Key, new DestinationConfig()
-            {
-                Address = kv.Value.Address,
-            });
+                {
+                    Address = kv.Value.Address,
+                });
         }
         return dict;
     }
 
-    #region DTO classes 
+    // -----------------
+    // Add/remove logic
+    // -----------------
+    private void AddRoute()
+    {
+        editableConfig.Routes.Add(new EditableRouteConfig
+            {
+                RouteId = $"route-{editableConfig.Routes.Count + 1}",
+                Match = new EditableMatchConfig { Hosts = new(), Path = "{**catch-all}" }
+            });
+    }
+
+    private void RemoveRoute(EditableRouteConfig route)
+    {
+        editableConfig.Routes.Remove(route);
+    }
+
+    private void AddCluster()
+    {
+        editableConfig.Clusters.Add(new EditableClusterConfig
+            {
+                ClusterId = $"cluster-{editableConfig.Clusters.Count + 1}",
+                Destinations = new Dictionary<string, EditableDestinationConfig>
+            {
+                { "dest1", new EditableDestinationConfig { Address = "http://localhost:5000" } }
+            }
+            });
+    }
+
+    private void RemoveCluster(EditableClusterConfig cluster)
+    {
+        editableConfig.Clusters.Remove(cluster);
+    }
+
+    private void AddDestination(EditableClusterConfig cluster)
+    {
+        var key = $"dest{cluster.Destinations.Count + 1}";
+        cluster.Destinations[key] = new EditableDestinationConfig { Address = "http://localhost:5000" };
+    }
+
+    #region DTO classes
     public class EditableYarpConfig
     {
         public List<EditableRouteConfig> Routes { get; set; } = new();
@@ -150,7 +217,5 @@ else
     {
         public string Address { get; set; } = "";
     }
-
     #endregion
-
 }

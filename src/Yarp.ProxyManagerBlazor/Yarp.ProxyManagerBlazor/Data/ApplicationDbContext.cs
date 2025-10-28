@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Yarp.SqliteConfig;
 
 namespace Yarp.ProxyManagerBlazor.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : 
+        IdentityDbContext<ApplicationUser>(options), IYarpDbContext
     {
         public DbSet<RouteEntity> Routes { get; set; }
         public DbSet<ClusterEntity> Clusters { get; set; }
@@ -12,8 +14,7 @@ namespace Yarp.ProxyManagerBlazor.Data
         {
             base.OnModelCreating(builder);
             // Add any custom model configurations here
-            builder.Entity<RouteEntity>().ToTable("YarpRoute");
-            builder.Entity<ClusterEntity>().ToTable("YarpCluster");
+            builder.AddSqliteYarpModels();
 
             //builder.Entity<RouteEntity>()
             //.Property(x => x.JsonConfig)
