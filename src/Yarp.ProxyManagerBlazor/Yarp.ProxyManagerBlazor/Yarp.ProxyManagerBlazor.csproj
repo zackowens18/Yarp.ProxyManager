@@ -4,7 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>aspnet-Yarp.ProxyManagerBlazor-ba0fa441-8633-4762-8a91-e41c81ea17dc</UserSecretsId>
+    <UserSecretsId>cloudflare-api-key</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Yarp.SqliteConfig\Yarp.SqliteConfig.csproj" />
+    <ProjectReference Include="..\..\Yarp.SqliteModels\Yarp.SqliteModels.csproj" />
+    <ProjectReference Include="..\..\SqliteCertCache\Yarp.SqliteSSL.csproj" />
   </ItemGroup>
 
 </Project>
