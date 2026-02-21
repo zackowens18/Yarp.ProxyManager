@@ -4,29 +4,47 @@ using Yarp.ProxyManagerBlazor.Components;
 using Yarp.ProxyManagerBlazor.Components.Account;
 using Yarp.ProxyManagerBlazor.Data;
 using Yarp.SqliteConfig;
+using Microsoft.Extensions.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// configure the host to use json, user secrets, and env vars – this becomes
+// the builder.Configuration instance used everywhere
+builder.Configuration.AddJsonFile("appsettings.json", optional: true)
+      .AddUserSecrets<Program>() 
+      .AddEnvironmentVariables();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=example_sqlite.db";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? "Data Source=example_sqlite.db";
+                       
 builder.Services.AddDbContext<IYarpDbContext,ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 
 builder.Services
     .AddReverseProxy()
     .LoadFromSqlite();
-
+//builder.WebHost.UseKestrel(options =>
+//{
+//    options.ListenAnyIP(443, configure => 
+//        configure.UseHttps(httpOptions => httpOptions.ServerCertificateSelector +=
+//    )
+//});
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents(
-    options=>options.DetailedErrors=true)
+    .AddInteractiveServerComponents(options=>options.DetailedErrors=true)
     .AddAuthenticationStateSerialization();
 
 builder.Services.AddCascadingAuthenticationState();
-
-
 builder.Services.AddScoped<IdentityUserAccessor>();
 builder.Services.AddScoped<IdentityRedirectManager>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("customPolicy", builder =>
+    {
+        builder.AllowAnyOrigin();
+    });
+});
 
 builder.Services.AddAuthentication(options =>
     {
@@ -77,7 +95,7 @@ else
 
 //app.UseHttpsRedirection();
 
-//app.UsePathBase("/ui"); does not work
+app.UseCors();
 
 app.MapReverseProxy();
 
